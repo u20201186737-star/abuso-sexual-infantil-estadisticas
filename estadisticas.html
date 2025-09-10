@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Estadísticas de Abuso Sexual Infantil</title>
+    <link rel="stylesheet" href="estilos.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos para gráficos organizados y scroll para barra */
+        .grafico-barras-container {
+            width: 100%;
+            margin-bottom: 34px;
+            text-align: left;
+        }
+        .grafico-barras-scroll {
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        #graficoDelitosMunicipio {
+            min-width: 700px;
+            max-width: 1200px;
+            height: 360px !important;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #e84c4c50;
+        }
+        .graficos-horizontal {
+            display: flex;
+            flex-direction: row;
+            gap: 28px;
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+        }
+        .grafico-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 270px;
+            max-width: 320px;
+        }
+        .grafico-item h3 {
+            margin-bottom: 10px;
+            color: #E31B23;
+            font-weight: 900;
+            font-size: 1.13em;
+        }
+        .grafico-item canvas {
+            width: 98% !important;
+            max-width: 320px;
+            min-width: 220px;
+            height: 220px !important;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #e84c4c40;
+        }
+    </style>
+</head>
+<body>
+<nav class="barra-navegacion">
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="estadisticas.html" class="activo">Estadísticas</a></li>
+        <li><a href="resultados.html">Resultados</a></li>
+    </ul>
+</nav>
+<main class="contenido">
+    <h2>Estadísticas recientes en Colombia</h2>
+
+    <form id="formFiltros" class="form-filtros">
+        <label for="selectMunicipio">Municipio:</label>
+        <select id="selectMunicipio" name="municipio">
+            <option value="">-- Seleccione un municipio --</option>
+        </select>
+
+        <label for="selectDelito">Delito:</label>
+        <select id="selectDelito" name="delito" disabled>
+            <option value="">-- Seleccione un delito --</option>
+        </select>
+
+        <button type="submit" disabled id="botonGenerar">Generar gráficos</button>
+    </form>
+
+    <section id="graficos-container">
+        <div class="grafico-barras-container">
+            <h3>Delitos por Municipio</h3>
+            <div class="grafico-barras-scroll">
+                <canvas id="graficoDelitosMunicipio"></canvas>
+            </div>
+        </div>
+        <div class="graficos-horizontal">
+            <div class="grafico-item">
+                <h3>Circunstancia de la captura</h3>
+                <canvas id="graficoCircunstancia"></canvas>
+            </div>
+            <div class="grafico-item">
+                <h3>Género</h3>
+                <canvas id="graficoGenero"></canvas>
+            </div>
+            <div class="grafico-item">
+                <h3>Zona</h3>
+                <canvas id="graficoZona"></canvas>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const municipios = [
+        "Acacías", "Acevedo", "Aguachica", "Aguadas", "Agustín Codazzi", "Aipe", "Albania", "Albán", "Alcalá",
+        "Almeida", "Alpujarra", "Amalfi", "Andes", "Anserma", "Anza", "Anzoátegui", "Apartadó", "Apulo",
+        "Aracataca", "Arauca (CT)", "Armenia (CT)", "Barbosa", "Barrancabermeja", "Bello", "Betania", "Becerril",
+        "Berbeo", "Bogotá D.C. (CT)", "Bosconia", "Briceño", "Buenaventura", "Caldas", "Caloto", "Candelaria",
+        "Caicedonia", "Caicedo", "Cáqueza", "Cartagena (CT)", "Cartagena del Chairá", "Cereté", "Chigorodó",
+        "Chimá", "Chinú", "Chivolo", "Cicuco", "Circasia", "Clemencia", "Cocorná", "Coello", "Cogua", "Colón",
+        "Concordia", "Copacabana", "Corozal", "Covarrubias", "Cúcuta (CT)", "Curumaní", "Duitama", "El Bagre",
+        "El Banco", "El Castillo", "El Doncello", "El Tambo", "El Retén", "El Zulia", "Envigado", "Facatativá",
+        "Fresno", "Fundación", "Funza", "Fusagasugá", "Garzón", "Girardot", "Girón", "Granada", "Guasca",
+        "Guatapuri", "Guateque", "Guayabetal", "Guavatá", "Guaduas", "Gustavo Rojas Pinilla", "Herveo", "Herrán",
+        "Ibagué (CT)", "Icononzo", "Ipiales", "Itagui", "Jamundí", "Jardín", "Jericó", "La Calera", "La Ceja",
+        "La Dorada", "La Mesa", "La Plata", "La Tebaida", "La Unión", "Laguna de Sonso", "Leticia (CT)",
+        "Liborina", "Líbano", "Magangué", "Malambo", "Malagana", "Manizales (CT)", "Mariquita", "Medellín (CT)",
+        "Melgar", "Miraflores", "Mocoa (CT)", "Mompós", "Montería (CT)", "Moniquirá", "Montelíbano", "Mosquera",
+        "Mutatá", "Necoclí", "Neira", "Neiva (CT)", "Nilo", "Norcasia", "Orito", "Otanche", "Paipa", "Palmira",
+        "Pamplona", "Pandi", "Pitalito", "Piedecuesta", "Piedras", "Piedrahita", "Piedras", "Piedrahíta",
+        "Pinillos", "Pitalito", "Pivijay", "Ponedera", "Popayán (CT)", "Portezuelo", "Pradera", "Puerto Berrío",
+        "Puerto Carreño (CT)", "Puerto Escondido", "Puerto Guzmán", "Puerto Leguízamo", "Puerto López",
+        "Puerto Nariño", "Puerto Parra", "Puerto Rico", "Puerto Rondón", "Puerto Tejada", "Pueblo Bello",
+        "Puebloviejo", "Puli", "Quibdó (CT)", "Quinchía", "Quimbaya", "Quipile", "Rionegro", "Rioblanco",
+        "Riohacha (CT)", "Rioja", "Riotuerto", "Roldanillo", "Rovira", "Sabana de Torres", "Sabanagrande",
+        "Sabaneta", "Sahagún", "Salgar", "Salento", "San Alberto", "San Andrés (CT)", "San Andrés Sotavento",
+        "San Benito Abad", "San Carlos de Guaroa", "San Cayetano", "San Gil", "San José de La Montaña",
+        "San José del Fragua", "San José del Guaviare (CT)", "San Lorenzo", "San Luis", "San Pelayo",
+        "San Pedro", "San Rafael", "San Vicente del Caguán", "San Vicente de Chucurí", "Santa Ana",
+        "Santa Bárbara", "Santa Marta (CT)", "Santa Rosa", "Santa Rosa de Cabal", "Santa Rosa de Osos",
+        "Saravena", "Sibaté", "Sibundoy", "Silvania", "Soacha", "Solano", "Solita", "Sopó", "Sotaquirá",
+        "Suaita", "Tadó", "Támesis", "Tame", "Tarazá", "Tarqui", "Timaná", "Titiribí", "Tocaima", "Tocancipá",
+        "Tolú Viejo", "Tuluá", "Tunja (CT)", "Turmequé", "Turbaco", "Turbo", "Ubaque", "Uramita", "Uribe",
+        "Valledupar (CT)", "Vegachí", "Venadillo", "Vergara", "Villeta", "Villagarzón", "Villavicencio (CT)",
+        "Villa del Rosario", "Yacuanquer", "Yopal (CT)", "Zipaquirá", "Zaragoza"
+    ].sort((a, b) => a.localeCompare(b));
+
+
+    const datosDelitosPorMunicipio = {
+        "Barrancabermeja": {
+            "Acceso carnal abusivo con menor de 14 años": 12,
+            "Actos sexuales con menor de 14 años": 9,
+            "Pornografía con menores": 3,
+            "Explotación sexual comercial": 0,
+            "Uso de menores para delitos": 0,
+            "Actos sexuales agravados con menor de 14 años": 0,
+            "Acceso carnal abusivo en persona protegida": 0
+        },
+        "Bogotá D.C. (CT)": {
+            "Acceso carnal abusivo con menor de 14 años": 25,
+            "Explotación sexual comercial": 15,
+            "Uso de menores para delitos": 5,
+            "Actos sexuales con menor de 14 años": 0,
+            "Pornografía con menores": 0,
+            "Actos sexuales agravados con menor de 14 años": 0,
+            "Acceso carnal abusivo en persona protegida": 0
+        },
+        "Cali (CT)": {
+            "Actos sexuales agravados con menor de 14 años": 14,
+            "Acceso carnal abusivo en persona protegida": 6,
+            "Acceso carnal abusivo con menor de 14 años": 0,
+            "Actos sexuales con menor de 14 años": 0,
+            "Pornografía con menores": 0,
+            "Explotación sexual comercial": 0,
+            "Uso de menores para delitos": 0
+        },
+        "Acacías": {
+           "Acceso carnal abusivo con menor de 14 años": 1,
+            "Actos sexuales con menor de 14 años": 1,
+            "Actos sexuales agravados con menor de 14 años": 0,
+            "Pornografía con menores": 0,
+            "Explotación sexual comercial": 0,
+            "Uso de menores para delitos": 0,
+            "Acceso carnal abusivo en persona protegida": 0
+        },
+        "Acevedo": {
+             "Acceso carnal abusivo con menor de 14 años": 1,
+             "Actos sexuales con menor de 14 años": 0,
+              "Actos sexuales agravados con menor de 14 años": 0,
+              "Pornografía con menores": 0,
+             "Explotación sexual comercial": 0,
+             "Uso de menores para delitos": 0,
+             "Acceso carnal abusivo en persona protegida": 0
+        },
+        "Aguachica": {
+              "Acceso carnal abusivo con menor de 14 años": 2,
+              "Actos sexuales con menor de 14 años": 1,
+              "Actos sexuales agravados con menor de 14 años": 0,
+              "Pornografía con menores": 0,
+              "Explotación sexual comercial": 0,
+              "Uso de menores para delitos": 1,
+              "Acceso carnal abusivo en persona protegida": 0
+        },
+        "Aguadas": {
+          "Acceso carnal abusivo con menor de 14 años": 1,
+          "Actos sexuales con menor de 14 años": 1,
+          "Actos sexuales agravados con menor de 14 años": 0,
+          "Pornografía con menores": 0,
+          "Explotación sexual comercial": 0,
+          "Uso de menores para delitos": 0,
+          "Acceso carnal abusivo en persona protegida": 0
+        },
+        "Agustín Codazzi": {
+          "Acceso carnal abusivo con menor de 14 años": 0,
+          "Actos sexuales con menor de 14 años": 1,
+          "Actos sexuales agravados con menor de 14 años": 0,
+          "Pornografía con menores": 0,
+          "Explotación sexual comercial": 0,
+          "Uso de menores para delitos": 0,
+          "Acceso carnal abusivo en persona protegida": 0
+        }
+  // Continúa con todos los municipios procesados...
+};
+
+
+
+    const delitosTodos = [
+        "Acceso carnal abusivo con menor de 14 años",
+        "Actos sexuales con menor de 14 años",
+        "Actos sexuales agravados con menor de 14 años",
+        "Pornografía con menores",
+        "Explotación sexual comercial",
+        "Uso de menores para delitos",
+        "Acceso carnal abusivo en persona protegida"
+    ];
+
+
+    // Inicializar selects
+    window.onload = () => {
+        const selectMunicipio = document.getElementById('selectMunicipio');
+        const selectDelito = document.getElementById('selectDelito');
+        const botonGenerar = document.getElementById('botonGenerar');
+
+        // Llenar municipios ordenados
+        municipios.forEach(mun => {
+            const option = document.createElement('option');
+            option.value = mun;
+            option.textContent = mun;
+            selectMunicipio.appendChild(option);
+        });
+
+        // Evento cambio municipio para actualizar delitos
+        selectMunicipio.addEventListener('change', () => {
+            const municipio = selectMunicipio.value;
+            selectDelito.innerHTML = '';
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = '-- Seleccione un delito --';
+            selectDelito.appendChild(defaultOpt);
+
+            if (municipio && datosDelitosPorMunicipio[municipio]) {
+                const delitosMunicipio = Object.entries(datosDelitosPorMunicipio[municipio])
+                    .filter(([delito, cant]) => cant > 0)
+                    .map(([delito]) => delito)
+                    .sort((a, b) => a.localeCompare(b));
+
+                if (delitosMunicipio.length === 0) {
+                    selectDelito.disabled = true;
+                    botonGenerar.disabled = true;
+                } else {
+                    delitosMunicipio.forEach(delito => {
+                        const option = document.createElement('option');
+                        option.value = delito;
+                        option.textContent = delito;
+                        selectDelito.appendChild(option);
+                    });
+                    selectDelito.disabled = false;
+                    botonGenerar.disabled = false;
+                }
+            } else {
+                selectDelito.disabled = true;
+                botonGenerar.disabled = true;
+            }
+
+            // Generar gráfica de delitos para el municipio incluyendo delitos con 0
+            if (municipio) {
+                generarGraficoDelitosMunicipio(municipio);
+            } else {
+                if (chartDelitosMunicipio) chartDelitosMunicipio.destroy();
+                selectDelito.innerHTML = '';
+                botonGenerar.disabled = true;
+            }
+        });
+
+        selectDelito.disabled = true;
+        botonGenerar.disabled = true;
+    };
+
+
+    let chartDelitosMunicipio, chartCircunstancia, chartGenero, chartZona;
+
+    function generarGraficoDelitosMunicipio(municipio) {
+        if (chartDelitosMunicipio) chartDelitosMunicipio.destroy();
+
+        const datosMunicipio = datosDelitosPorMunicipio[municipio] || {};
+
+        // Mostrar todos los delitos, con 0 si no hay
+        const cantidades = delitosTodos.map(delito => datosMunicipio[delito] || 0);
+
+        const ctx = document.getElementById('graficoDelitosMunicipio').getContext('2d');
+        chartDelitosMunicipio = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: delitosTodos,
+                datasets: [{
+                    label: 'Cantidad de delitos',
+                    data: cantidades,
+                    backgroundColor: '#E31B23'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 45,
+                            minRotation: 0,
+                            font: { size: 12 }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // Al enviar genera los otros tres gráficos, sólo si hay selección válida
+    document.getElementById('formFiltros').addEventListener('submit', e => {
+        e.preventDefault();
+        const municipio = document.getElementById('selectMunicipio').value;
+        const delito = document.getElementById('selectDelito').value;
+        if (!municipio || !delito) {
+            alert('Por favor seleccione municipio y delito para generar gráficos.');
+            return;
+        }
+        const datosDemo = {
+            flagrancia: { 'Flagrancia': 40, 'Orden Judicial': 60 },
+            genero: { 'Masculino': 90, 'Femenino': 10 },
+            zona: { 'Urbana': 75, 'Rural': 25 }
+        };
+        generarGraficos(datosDemo);
+    });
+
+    function generarGraficos(datos) {
+        if (chartCircunstancia) chartCircunstancia.destroy();
+        if (chartGenero) chartGenero.destroy();
+        if (chartZona) chartZona.destroy();
+
+        const ctxCirc = document.getElementById('graficoCircunstancia').getContext('2d');
+        chartCircunstancia = new Chart(ctxCirc, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(datos.flagrancia),
+                datasets: [{
+                    data: Object.values(datos.flagrancia),
+                    backgroundColor: ['#E31B23', '#FFD1CF'],
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        const ctxGen = document.getElementById('graficoGenero').getContext('2d');
+        chartGenero = new Chart(ctxGen, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(datos.genero),
+                datasets: [{
+                    label: 'Casos',
+                    data: Object.values(datos.genero),
+                    backgroundColor: ['#E31B23', '#F57C7C']
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        const ctxZona = document.getElementById('graficoZona').getContext('2d');
+        chartZona = new Chart(ctxZona, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(datos.zona),
+                datasets: [{
+                    data: Object.values(datos.zona),
+                    backgroundColor: ['#E31B23', '#FABABA']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'right' } }
+            }
+        });
+    }
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

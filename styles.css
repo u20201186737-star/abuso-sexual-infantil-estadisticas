@@ -1,0 +1,149 @@
+/* RESET BÁSICO */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BARRA DE NAVEGACIÓN */
+.barra-navegacion {
+    background-color: #e84c4c;
+    box-shadow: 0 2px 6px rgba(120, 0, 0, 0.3);
+    font-family: 'Montserrat', Helvetica, Arial, sans-serif;
+}
+.barra-navegacion ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    padding: 10px 0;
+}
+.barra-navegacion ul li {
+    margin: 0 20px;
+}
+.barra-navegacion ul li a {
+    text-decoration: none;
+    color: #f9f9f9;
+    font-weight: 600;
+    font-size: 1.1em;
+    transition: color 0.3s ease;
+}
+.barra-navegacion ul li a:hover,
+.barra-navegacion ul li a.activo {
+    color: #ffdede;
+}
+
+/* HEADER INDEX CON IMAGEN DE FONDO */
+.header-index {
+    position: relative;
+    height: 70vh;
+    background: url('fondo_nina.jpg') center center/cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+}
+.header-index .overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(232, 76, 76, 0.7);
+}
+.contenido-header {
+    position: relative;
+    z-index: 10;
+    max-width: 90%;
+}
+.contenido-header h1 {
+    font-size: 3em;
+    margin-bottom: 20px;
+    letter-spacing: 4px;
+    text-shadow: 2px 2px 6px #700000;
+}
+.contenido-header p {
+    font-size: 1.5em;
+    font-weight: 600;
+    text-shadow: 1px 1px 4px #600000;
+}
+
+/* CONTENIDO GENERAL */
+.contenido {
+    max-width: 900px;
+    margin: 30px auto 50px auto;
+    padding: 0 20px;
+    font-family: 'Montserrat', Helvetica, Arial, sans-serif;
+    color: #222;
+}
+
+/* TABLAS */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    box-shadow: 0 2px 6px rgba(55, 0, 19, 0.15);
+}
+thead th {
+    background-color: #e84c4c;
+    color: white;
+    padding: 12px 10px;
+    font-weight: 700;
+    text-align: left;
+}
+tbody td {
+    background-color: #fcf2f4;
+    padding: 10px 8px;
+    border-bottom: 1px solid #e0e0e8;
+    font-size: 0.95em;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+    .barra-navegacion ul {
+        flex-direction: column;
+    }
+    .barra-navegacion ul li {
+        margin: 8px 0;
+    }
+    .contenido-header h1 {
+        font-size: 2em;
+    }
+    .contenido-header p {
+        font-size: 1.2em;
+    }
+    .contenido {
+        padding: 0 10px;
+    }
+    table, thead, tbody, th, td, tr {
+        display: block;
+    }
+    thead tr {
+        display: none;
+    }
+    tbody tr {
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border: 1px solid #e84c4c;
+        padding: 12px;
+        background: white;
+    }
+    tbody td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+        font-size: 1em;
+        border: none;
+        border-bottom: 1px solid #ddd;
+    }
+    tbody td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #e84c4c;
+    }
+}
+
+
+
+

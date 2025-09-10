@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Resultados de Análisis</title>
+    <link rel="stylesheet" href="estilos.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        main.contenido {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+            font-family: 'Montserrat', Helvetica, Arial, sans-serif;
+            color: #222;
+        }
+        section.resultado-grafico {
+            margin-bottom: 40px;
+            background: #fdf8f7;
+            padding: 18px 24px;
+            border-radius: 10px;
+            box-shadow: 0 6px 14px rgba(232, 76, 76, 0.15);
+        }
+        section.resultado-grafico h3 {
+            color: #e84c4c;
+            font-weight: 900;
+            margin-bottom: 14px;
+        }
+        section.resultado-grafico canvas {
+            display: block;
+            margin: 0 auto 18px auto;
+            max-width: 100%;
+            height: 300px !important;
+            border-radius: 9px;
+            box-shadow: 0 4px 10px rgba(232, 76, 76, 0.2);
+            background: white;
+        }
+        section.resultado-grafico p.analisis {
+            font-size: 1.05em;
+            color: #444;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<nav class="barra-navegacion">
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="estadisticas.html">Estadísticas</a></li>
+        <li><a href="resultados.html" class="activo">Resultados</a></li>
+    </ul>
+</nav>
+<main class="contenido">
+
+    <section class="resultado-grafico" id="grafico-barras-delitos">
+        <h3>Cantidad total por tipo de delito</h3>
+        <canvas id="graficoBarrasDelitos"></canvas>
+        <p class="analisis">
+            La gráfica muestra el volumen acumulado de cada tipo de delito registrado. Se observa que los delitos relacionados con acceso carnal abusivo representan la mayoría, lo que indica una prioridad clara en la atención y prevención.
+        </p>
+    </section>
+
+    <section class="resultado-grafico" id="grafico-pie-delito-mayor">
+        <h3>Delito con mayor recurrencia (porcentaje)</h3>
+        <canvas id="graficoPieDelitoMayor"></canvas>
+        <p class="analisis">
+            El delito con mayor recurrencia constituye un porcentaje significativo del total de casos, indicando un patrón recurrente. Esto resalta la necesidad de estrategias focalizadas para combatir este tipo específico de delito.
+        </p>
+    </section>
+
+    <section class="resultado-grafico" id="grafico-histograma-tiempo">
+        <h3>Histograma de delitos por año y mes para identificar picos</h3>
+        <canvas id="graficoHistogramaTiempo"></canvas>
+        <p class="analisis">
+            El histograma revela los periodos con mayor incidencia de delitos, diferenciando claramente entre variaciones anuales y mensuales. Se pueden detectar picos puntuales que coinciden con ciertas fechas o temporadas, información crítica para diseñar campañas preventivas.
+        </p>
+    </section>
+
+</main>
+
+<script>
+    // Datos Dummy para los gráficos
+    const datosDelitosTotales = {
+        "Acceso carnal abusivo con menor de 14 años": 340,
+        "Actos sexuales con menor de 14 años": 210,
+        "Actos sexuales agravados con menor de 14 años": 140,
+        "Pornografía con menores": 85,
+        "Explotación sexual comercial": 95,
+        "Uso de menores para delitos": 70,
+        "Acceso carnal abusivo en persona protegida": 55
+    };
+
+    // Gráfico de barras delitos totales
+    const ctxBarras = document.getElementById('graficoBarrasDelitos').getContext('2d');
+    const graficoBarrasDelitos = new Chart(ctxBarras, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(datosDelitosTotales),
+            datasets: [{
+                label: 'Cantidad de Delitos',
+                data: Object.values(datosDelitosTotales),
+                backgroundColor: '#E31B23'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: {
+                    ticks: {
+                        autoSkip: false,
+                        maxRotation: 45,
+                        minRotation: 0,
+                        font: { size: 13 }
+                    }
+                },
+                y: {
+                    beginAtZero: true
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    // Datos y cálculo para gráfico circular (delito con mayor recurrencia)
+    const totalDelitos = Object.values(datosDelitosTotales).reduce((a,b) => a + b, 0);
+    const maxDelitoCantidad = Math.max(...Object.values(datosDelitosTotales));
+    const maxDelitoNombre = Object.keys(datosDelitosTotales).find(key => datosDelitosTotales[key] === maxDelitoCantidad);
+    const otroValor = totalDelitos - maxDelitoCantidad;
+
+    const ctxPie = document.getElementById('graficoPieDelitoMayor').getContext('2d');
+    const graficoPieDelitoMayor = new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: [maxDelitoNombre, 'Otros delitos'],
+            datasets: [{
+                data: [maxDelitoCantidad, otroValor],
+                backgroundColor: ['#E31B23', '#FFD1CF']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // Datos dummy para histograma de delitos por año y mes (fechas agrupadas)
+    // Simular conteo de delitos por año y mes para comparación de picos
+    const delitosPorAno = {
+        "2020": 120,
+        "2021": 180,
+        "2022": 160,
+        "2023": 220,
+        "2024": 200
+    };
+
+    const delitosPorMes = {
+        "Ene": 30,
+        "Feb": 45,
+        "Mar": 40,
+        "Abr": 55,
+        "May": 60,
+        "Jun": 50,
+        "Jul": 70,
+        "Ago": 65,
+        "Sep": 55,
+        "Oct": 75,
+        "Nov": 80,
+        "Dic": 90
+    };
+
+    // Preparar datos para histograma tipo barras agrupadas
+    const ctxHist = document.getElementById('graficoHistogramaTiempo').getContext('2d');
+    const graficoHistogramaTiempo = new Chart(ctxHist, {
+        type: 'bar',
+        data: {
+            labels: [...Object.keys(delitosPorMes), ...Object.keys(delitosPorAno)],
+            datasets: [
+                {
+                    label: 'Delitos por Mes',
+                    data: Object.values(delitosPorMes).concat(Array(Object.keys(delitosPorAno).length).fill(0)),
+                    backgroundColor: '#E84C4C'
+                },
+                {
+                    label: 'Delitos por Año',
+                    data: Array(Object.keys(delitosPorMes).length).fill(0).concat(Object.values(delitosPorAno)),
+                    backgroundColor: '#E31B23'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                x: {
+                    stacked: true,
+                    ticks: { font: { size: 13 } }
+                },
+                y: {
+                    beginAtZero: true,
+                    stacked: false,
+                    title: {
+                        display: true,
+                        text: 'Cantidad de delitos'
+                    }
+                }
+            },
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
